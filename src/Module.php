@@ -20,16 +20,23 @@ use Fisharebest\Webtrees\Module\StatisticsChartModule;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Validator;
 use Fisharebest\Webtrees\View;
+use Illuminate\Database\Query\Expression;
 use MagicSunday\Webtrees\ModuleBase\Contract\ModuleAssetUrlInterface;
 use MagicSunday\Webtrees\Statistic\Normalization\Contract\OccupationNormalizerInterface;
 use MagicSunday\Webtrees\Statistic\Normalization\StandardizerModuleNormalizer;
+use MagicSunday\Webtrees\Statistic\Support\Database\DB;
 use MagicSunday\Webtrees\Statistic\Traits\ModuleCustomTrait;
 use Override;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 
 use function assert;
+use function date;
+use function implode;
+use function md5;
 use function realpath;
+use function response;
+use function serialize;
 
 /**
  * Entry point for the webtrees Statistics chart module. Renders the six-tab
@@ -50,6 +57,9 @@ final class Module extends StatisticsChartModule implements ModuleAssetUrlInterf
     private const string GITHUB_REPO = 'TheR00st3r/webtrees-statistics';
 
     public const string CUSTOM_AUTHOR = 'Rico Sonntag';
+
+    /** An import replaces the tree without a change that could be noticed, so do not keep the tabs for long. */
+    private const int CACHE_SECONDS = 3600;
 
     public const string CUSTOM_VERSION = '1.8.5-dev';
 
@@ -402,12 +412,58 @@ final class Module extends StatisticsChartModule implements ModuleAssetUrlInterf
 
         $this->layout = 'layouts/ajax';
 
-        return $this->viewResponse(
-            $this->name() . '::modules/statistics-chart/tabs/' . $template,
-            [
-                'module'    => $this->name(),
-                'statistic' => Registry::container()->get(Statistic::class),
-            ]
+        // The records are checked one by one against the privacy rules, which takes seconds in a large tree.
+        $html = Registry::cache()->file()->remember(
+            $this->cacheKey($request, $template),
+            fn (): string => (string) $this->viewResponse(
+                $this->name() . '::modules/statistics-chart/tabs/' . $template,
+                [
+                    'module'    => $this->name(),
+                    'statistic' => Registry::container()->get(Statistic::class),
+                ]
+            )->getBody(),
+            self::CACHE_SECONDS,
         );
+
+        return response($html);
+    }
+
+    /**
+     * The tabs depend on the privacy rules for the user, and on every change of the tree. Changes of
+     * the privacy settings are part of the key too, so nobody sees records that are hidden since then.
+     *
+     * @param ServerRequestInterface $request  Incoming HTTP request
+     * @param string                 $template Template file name under tabs/
+     */
+    private function cacheKey(ServerRequestInterface $request, string $template): string
+    {
+        $tree  = Validator::attributes($request)->tree();
+        $user  = Validator::attributes($request)->user();
+        $state = [];
+
+        foreach (['gedcom_setting', 'default_resn', 'user_gedcom_setting'] as $table) {
+            $state[] = DB::table($table)->where('gedcom_id', '=', $tree->id())->get()->all();
+        }
+
+        $state[] = DB::table('change')
+            ->where('gedcom_id', '=', $tree->id())
+            ->groupBy(['status'])
+            ->orderBy('status')
+            ->select(['status', new Expression('COUNT(*) AS total'), new Expression('MAX(change_id) AS latest')])
+            ->get()
+            ->all();
+
+        return implode('|', [
+            $this->name(),
+            self::CUSTOM_VERSION,
+            $template,
+            $tree->id(),
+            $user->id(),
+            Auth::accessLevel($tree, $user)->value,
+            I18N::languageTag(),
+            date('Y-m-d'),
+            $request->getUri()->getQuery(),
+            md5(serialize($state)),
+        ]);
     }
 }
