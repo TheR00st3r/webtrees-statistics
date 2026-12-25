@@ -114,12 +114,12 @@ final readonly class FamilyRankingRepository
                     ->on('gchildren.l_from', '=', 'mchildren.l_to')
                     ->where('gchildren.l_type', '=', 'CHIL');
             })
-            ->groupBy(['f_id', 'f_file'])
+            ->groupBy(['f_id', 'f_gedcom'])
             ->orderBy(new Expression('COUNT(*)'), 'desc')
             // Deterministic tie-break so the limit picks a stable subset when
             // several families share the same grandchild-link count.
             ->orderBy('f_id')
-            ->select(['families.*', new Expression('COUNT(*) AS grandchildren')])
+            ->select(['f_id', 'f_gedcom', new Expression('COUNT(*) AS grandchildren')])
             ->limit($limit)
             ->get();
 
