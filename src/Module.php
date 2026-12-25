@@ -58,8 +58,7 @@ final class Module extends StatisticsChartModule implements ModuleAssetUrlInterf
 
     public const string CUSTOM_AUTHOR = 'Rico Sonntag';
 
-    /** An import replaces the tree without a change that could be noticed, so do not keep the tabs for long. */
-    private const int CACHE_SECONDS = 3600;
+    private const int CACHE_SECONDS = 86400;
 
     public const string CUSTOM_VERSION = '1.8.5-dev';
 
@@ -208,7 +207,7 @@ final class Module extends StatisticsChartModule implements ModuleAssetUrlInterf
                 'tabs'       => $tabs,
                 'title'      => $this->title(),
                 'tree'       => $tree,
-                'hero'       => $statistic->getHeroStats(),
+                'hero'       => Registry::cache()->file()->remember($this->cacheKey($request, 'hero'), $statistic->getHeroStats(...), self::CACHE_SECONDS),
                 'javascript' => $this->assetUrl('js/statistics-' . self::CUSTOM_VERSION . '.min.js'),
                 'stylesheet' => $this->assetUrl('css/statistics.css'),
                 // Resolved server-side: the module's route name derives from
@@ -450,6 +449,13 @@ final class Module extends StatisticsChartModule implements ModuleAssetUrlInterf
             ->groupBy(['status'])
             ->orderBy('status')
             ->select(['status', new Expression('COUNT(*) AS total'), new Expression('MAX(change_id) AS latest')])
+            ->get()
+            ->all();
+
+        // An import replaces the tree without any changes.
+        $state[] = DB::table('gedcom_chunk')
+            ->where('gedcom_id', '=', $tree->id())
+            ->select([new Expression('SUM(imported) AS imported'), new Expression('MAX(gedcom_chunk_id) AS latest')])
             ->get()
             ->all();
 
