@@ -11,9 +11,9 @@ declare(strict_types=1);
 
 namespace MagicSunday\Webtrees\Statistic\Support\Database;
 
-use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\Elements\ChildLinkageStatus;
 use Fisharebest\Webtrees\Elements\PedigreeLinkageType;
+use Fisharebest\Webtrees\Enums\AccessLevel;
 use Fisharebest\Webtrees\Fact;
 use Fisharebest\Webtrees\Family;
 use Fisharebest\Webtrees\Gedcom;
@@ -127,7 +127,7 @@ final class NonBirthLinks
     {
         // For this access level the host returns the accepted record as it is.
         $gedcom = $family->isPendingDeletion()
-            ? $child->privatizeGedcom(Auth::PRIV_HIDE)
+            ? $child->privatizeGedcom(AccessLevel::Hidden)
             : $child->gedcom();
 
         return self::names(

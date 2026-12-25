@@ -68,9 +68,9 @@ final readonly class EarliestFact
                 ($earliest === null)
                 || GregorianDate::replaces(
                     $day,
-                    $candidate->format('%@'),
+                    $candidate->calendarEscape()->value,
                     $earliest->minimumJulianDay(),
-                    $earliest->format('%@'),
+                    $earliest->calendarEscape()->value,
                 )
                 || self::addsTheMonth($candidate, $earliest)
             ) {
@@ -95,7 +95,7 @@ final readonly class EarliestFact
         AbstractCalendarDate $kept,
     ): bool {
         return ($candidate->minimumJulianDay() === $kept->minimumJulianDay())
-            && ($candidate->format('%@') === $kept->format('%@'))
+            && ($candidate->calendarEscape()->value === $kept->calendarEscape()->value)
             && ($candidate->month > $kept->month);
     }
 
@@ -112,7 +112,7 @@ final readonly class EarliestFact
         $date = self::date($facts);
 
         return $date instanceof AbstractCalendarDate
-            ? GregorianDate::year($date->format('%@'), $date->year, $date->minimumJulianDay())
+            ? GregorianDate::year($date->calendarEscape()->value, $date->year, $date->minimumJulianDay())
             : null;
     }
 }

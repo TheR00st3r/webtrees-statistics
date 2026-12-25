@@ -13,6 +13,7 @@ namespace MagicSunday\Webtrees\Statistic\Support\Gedcom;
 
 use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\Contracts\UserInterface;
+use Fisharebest\Webtrees\Enums\AccessLevel;
 use Fisharebest\Webtrees\Factories\CacheFactory;
 use Fisharebest\Webtrees\Family;
 use Fisharebest\Webtrees\Gedcom;
@@ -372,7 +373,7 @@ final readonly class VisibleFamily
         $pointer = '/^@' . preg_quote($target, '/') . '@/i';
         $found   = false;
 
-        foreach ($record->facts([$tag], false, Auth::PRIV_HIDE) as $fact) {
+        foreach ($record->facts([$tag], false, AccessLevel::Hidden) as $fact) {
             if (preg_match($pointer, $fact->value()) !== 1) {
                 continue;
             }

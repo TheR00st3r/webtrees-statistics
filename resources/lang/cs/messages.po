@@ -3474,3 +3474,12 @@ msgstr "„Rok bez léta“ (1816–1817)"
 #: resources/views/modules/statistics-chart/tabs/places.phtml:77
 msgid "≤ 10 km"
 msgstr ""
+
+msgid "years"
+msgstr "roky"
+
+msgid "%s family"
+msgid_plural "%s families"
+msgstr[0] "%s rodina"
+msgstr[1] "%s rodiny"
+msgstr[2] "%s rodin"

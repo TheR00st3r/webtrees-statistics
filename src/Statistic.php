@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace MagicSunday\Webtrees\Statistic;
 
+use Fisharebest\Webtrees\Enums\Sex as CoreSex;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\StatisticsData;
 use MagicSunday\Webtrees\Statistic\Enum\MaritalBucket;
@@ -222,17 +223,17 @@ final readonly class Statistic
         return [
             [
                 'label' => I18N::translate('Male'),
-                'value' => $this->data->countIndividualsBySex('M'),
+                'value' => $this->data->countIndividualsBySex(CoreSex::Male),
                 'class' => 'male',
             ],
             [
                 'label' => I18N::translate('Female'),
-                'value' => $this->data->countIndividualsBySex('F'),
+                'value' => $this->data->countIndividualsBySex(CoreSex::Female),
                 'class' => 'female',
             ],
             [
                 'label' => I18N::translate('Unknown'),
-                'value' => $this->data->countIndividualsBySex('U'),
+                'value' => $this->data->countIndividualsBySex(CoreSex::Unknown),
                 'class' => 'unknown',
             ],
         ];

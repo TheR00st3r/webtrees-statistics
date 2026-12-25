@@ -157,29 +157,13 @@ use MagicSunday\Webtrees\Statistic\Model\Tree\HeroStats;
 
 'use strict';
 
-// Bootstrap tabs — load content dynamically using AJAX, then run
-// the widget dispatcher on the freshly-injected pane so every
-// `[data-widget]` element inside it gets rendered.
-$('#statistics-tabs a[data-bs-toggle="tab"][data-wt-href]').on("show.bs.tab", function () {
-    $(this.getAttribute("href") + ":empty").load(this.dataset.wtHref, function () {
-        if (window.WebtreesStatistic && typeof window.WebtreesStatistic.renderWidgets === "function") {
-            window.WebtreesStatistic.renderWidgets(this);
-        }
-    });
-});
+// Webtrees loads the content of a tab when it is opened. Draw the widgets in it afterwards.
+document.addEventListener("wt-content-loaded", (event) => {
+    const root = event.detail?.root;
 
-// If the URL contains a fragment, then activate the corresponding tab.
-// Use a prefix on the fragment, to prevent scrolling to the element.
-let target = window.location.hash.replace("tab-", "");
-let tab = document.querySelector("#statistics-tabs .nav-link[href='" + target + "']");
-
-// If not, then activate the first tab.
-tab = tab ?? document.querySelector("#statistics-tabs .nav-link");
-tab.click();
-
-// If the user selects a tab, update the URL to reflect this
-$('#statistics-tabs a[data-bs-toggle="tab"]').on("shown.bs.tab", function (e) {
-    window.location.hash = "tab-" + e.target.href.substring(e.target.href.indexOf('#') + 1);
+    if (root instanceof HTMLElement && root.closest("#statistics-tabs") !== null) {
+        window.WebtreesStatistic?.renderWidgets(root);
+    }
 });
 
 </script>

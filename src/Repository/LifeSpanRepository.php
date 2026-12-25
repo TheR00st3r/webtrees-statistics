@@ -17,7 +17,6 @@ use Fisharebest\Webtrees\Individual;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\StatisticsData;
 use Fisharebest\Webtrees\Tree;
-use Illuminate\Database\Capsule\Manager as DB;
 use Illuminate\Database\Query\Expression;
 use Illuminate\Support\Collection;
 use MagicSunday\Webtrees\ModuleBase\Support\Locale\IsoCountryMap;
@@ -42,6 +41,7 @@ use MagicSunday\Webtrees\Statistic\Support\Database\BirthDeathPairsQuery;
 use MagicSunday\Webtrees\Statistic\Support\Database\ChunkedWhereIn;
 use MagicSunday\Webtrees\Statistic\Support\Database\DateAggregate;
 use MagicSunday\Webtrees\Statistic\Support\Database\DatedEvents;
+use MagicSunday\Webtrees\Statistic\Support\Database\DB;
 use MagicSunday\Webtrees\Statistic\Support\Database\GedcomByXref;
 use MagicSunday\Webtrees\Statistic\Support\Database\LivingIds;
 use MagicSunday\Webtrees\Statistic\Support\Database\LivingIndividuals;
@@ -556,7 +556,7 @@ final class LifeSpanRepository
     public function topOldestDeceased(int $limit): array
     {
         return $this->shapeOldest(
-            $this->data->topTenOldestQuery('ALL', $limit),
+            $this->data->topTenOldestQuery(null, $limit),
         );
     }
 
@@ -609,7 +609,7 @@ final class LifeSpanRepository
         // XREF, the order of the ranking list.
         $candidates = [];
 
-        foreach ($this->data->topTenOldestQuery('ALL', 10) as $entry) {
+        foreach ($this->data->topTenOldestQuery(null, 10) as $entry) {
             $span = $this->resolveDeceasedSpan($entry);
 
             if ($span === null) {

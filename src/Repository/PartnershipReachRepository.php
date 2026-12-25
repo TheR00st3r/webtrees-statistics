@@ -11,13 +11,13 @@ declare(strict_types=1);
 
 namespace MagicSunday\Webtrees\Statistic\Repository;
 
-use Fisharebest\Webtrees\DB;
 use Fisharebest\Webtrees\Individual;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Tree;
 use MagicSunday\Webtrees\Statistic\Model\Tree\PartnershipGroupExcerpt;
 use MagicSunday\Webtrees\Statistic\Model\Tree\PartnershipReachReport;
 use MagicSunday\Webtrees\Statistic\Support\Calc\PartnershipChains;
+use MagicSunday\Webtrees\Statistic\Support\Database\DB;
 use MagicSunday\Webtrees\Statistic\Support\Database\GedcomByXref;
 use MagicSunday\Webtrees\Statistic\Support\Gedcom\EarliestFact;
 use MagicSunday\Webtrees\Statistic\Support\Gedcom\GedcomScanner;

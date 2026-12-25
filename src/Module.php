@@ -12,6 +12,7 @@ declare(strict_types=1);
 namespace MagicSunday\Webtrees\Statistic;
 
 use Fisharebest\Webtrees\Auth;
+use Fisharebest\Webtrees\Http\RequestHandlers\ModuleAction;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Module\ModuleChartInterface;
 use Fisharebest\Webtrees\Module\ModuleCustomInterface;
@@ -46,7 +47,7 @@ final class Module extends StatisticsChartModule implements ModuleAssetUrlInterf
 {
     use ModuleCustomTrait;
 
-    private const string GITHUB_REPO = 'magicsunday/webtrees-statistics';
+    private const string GITHUB_REPO = 'TheR00st3r/webtrees-statistics';
 
     public const string CUSTOM_AUTHOR = 'Rico Sonntag';
 
@@ -60,7 +61,7 @@ final class Module extends StatisticsChartModule implements ModuleAssetUrlInterf
      * — including the "Manual / FTP installation" banner and the install-ready
      * asset zip.
      */
-    public const string CUSTOM_SUPPORT_URL = 'https://github.com/' . self::GITHUB_REPO . '/releases/latest';
+    public const string CUSTOM_SUPPORT_URL = 'https://github.com/' . self::GITHUB_REPO;
 
     public const string CUSTOM_LATEST_VERSION = 'https://api.github.com/repos/' . self::GITHUB_REPO . '/releases/latest';
 
@@ -178,7 +179,7 @@ final class Module extends StatisticsChartModule implements ModuleAssetUrlInterf
 
         foreach ($this->tabCatalog() as $action => $label) {
             $tabs[$label] = route(
-                'module',
+                ModuleAction::class,
                 [
                     'module' => $this->name(),
                     'action' => $action,
@@ -374,7 +375,7 @@ final class Module extends StatisticsChartModule implements ModuleAssetUrlInterf
      * {@see StatisticsChartModule} (`Individuals` / `Families` / `Other` /
      * `Custom`), which would otherwise be reachable by their action name and
      * serve statistics that bypass a restriction the admin set on the chart
-     * component. Throws {@see \Fisharebest\Webtrees\Http\Exceptions\HttpAccessDeniedException}
+     * component. Throws {@see \Fisharebest\Webtrees\Http\Exceptions\HttpForbiddenException}
      * for an unauthorised viewer.
      *
      * @param ServerRequestInterface $request Incoming HTTP request

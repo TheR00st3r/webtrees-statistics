@@ -1,0 +1,135 @@
+{
+    "name": "magicsunday/webtrees-module-base",
+    "description": "Shared PHP base classes (date, name, image, place and fact processors plus module helpers) for the magicsunday/webtrees-* chart modules.",
+    "license": "GPL-3.0-or-later",
+    "type": "library",
+    "keywords": [
+        "webtrees",
+        "module",
+        "library",
+        "genealogy",
+        "php",
+        "processor",
+        "shared"
+    ],
+    "authors": [
+        {
+            "name": "Rico Sonntag",
+            "email": "mail@ricosonntag.de",
+            "homepage": "https://ricosonntag.de",
+            "role": "Developer"
+        }
+    ],
+    "config": {
+        "bin-dir": ".build/bin",
+        "vendor-dir": ".build/vendor",
+        "discard-changes": true,
+        "sort-packages": true,
+        "optimize-autoloader": true,
+        "allow-plugins": {
+            "infection/extension-installer": true
+        },
+        "policy": {
+            "advisories": {
+                "ignore-id": {
+                    "PKSA-pfdn-kcbw-n4m7": "UPSTREAM-PINNED: league/commonmark advisory without a CVE, fixed in a public release but exact-pinned below it by every fisharebest/webtrees 2.2.x release. Transitive dependency of the required fisharebest/webtrees, the module ships none. Remove once the supported webtrees range no longer pins an affected version.",
+                    "PKSA-2q83-1815-s24b": "UPSTREAM-PINNED: tecnickcom/tcpdf advisory without a CVE, fixed in a public release but exact-pinned below it by every fisharebest/webtrees 2.2.x release. Transitive dependency of the required fisharebest/webtrees, the module ships none. Remove once the supported webtrees range no longer pins an affected version."
+                }
+            }
+        }
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "require": {
+        "php": ">=8.3 <9",
+        "ext-dom": "*",
+        "ext-intl": "*",
+        "ext-mbstring": "*",
+        "fisharebest/webtrees": "~2.2.0"
+    },
+    "require-dev": {
+        "infection/infection": "^0.35.2",
+        "magicsunday/coding-standard": "^3.12.0",
+        "phpat/phpat": "^0.12.4"
+    },
+    "suggest": {
+        "phpunit/phpunit": "Needed to extend MagicSunday\\Webtrees\\ModuleBase\\Testing\\AbstractCatalogueStructureTestCase in the consuming module's own test suite"
+    },
+    "autoload": {
+        "psr-4": {
+            "MagicSunday\\Webtrees\\ModuleBase\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "MagicSunday\\Webtrees\\ModuleBase\\Test\\": "tests/"
+        }
+    },
+    "bin": [
+        "bin/resolve-fuzzy",
+        "bin/write-translations"
+    ],
+    "scripts": {
+        "ci:cgl": [
+            "php-cs-fixer fix --config .php-cs-fixer.dist.php --diff --verbose"
+        ],
+        "ci:rector": [
+            "rector process --config rector.php"
+        ],
+        "ci:test:php:cgl": [
+            "@ci:cgl --dry-run"
+        ],
+        "ci:test:php:deptrac": [
+            "deptrac analyse --no-progress",
+            "deptrac debug:unassigned",
+            "@php -r \"is_dir('.build') || mkdir('.build', 0777, true);\"",
+            "deptrac analyse --no-progress --formatter=graphviz-dot --output=.build/deptrac-layers.dot",
+            "check-deptrac-cycles.php .build/deptrac-layers.dot"
+        ],
+        "ci:test:php:lint": [
+            "phplint lint --configuration=.phplint.yml"
+        ],
+        "ci:test:php:phpat-subjects": [
+            "check-phpat-subjects.php ."
+        ],
+        "ci:test:php:psr4": [
+            "composer dump-autoload --optimize --strict-psr"
+        ],
+        "ci:test:php:phpstan": [
+            "phpstan analyze --configuration phpstan.neon --memory-limit=-1"
+        ],
+        "ci:test:php:rector": [
+            "@ci:rector --dry-run"
+        ],
+        "ci:test:php:templates": [
+            "check-consumer-config.php ."
+        ],
+        "ci:test:php:unit": [
+            "phpunit --configuration phpunit.xml --display-all-issues"
+        ],
+        "ci:test:php:unit:coverage": [
+            "XDEBUG_MODE=coverage phpunit --configuration phpunit.xml --display-all-issues --coverage-html .build/coverage/"
+        ],
+        "ci:test:php:infection": [
+            "XDEBUG_MODE=coverage infection --threads=max --no-progress --no-interaction"
+        ],
+        "ci:test:php:infection:changed": [
+            "XDEBUG_MODE=coverage GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=diff.renames GIT_CONFIG_VALUE_0=false infection --threads=max --no-progress --no-interaction --git-diff-lines --min-covered-msi=80 --ignore-msi-with-no-mutations"
+        ],
+        "ci:test": [
+            "@ci:test:php:lint",
+            "@ci:test:php:psr4",
+            "@ci:test:php:phpstan",
+            "@ci:test:php:phpat-subjects",
+            "@ci:test:php:rector",
+            "@ci:test:php:unit",
+            "@ci:test:php:cpd",
+            "@ci:test:php:cgl",
+            "@ci:test:php:templates",
+            "@ci:test:php:deptrac"
+        ],
+        "ci:test:php:cpd": [
+            "node_modules/.bin/jscpd --config .jscpd.json --skip-comments --no-tips --fail-on-empty"
+        ]
+    }
+}

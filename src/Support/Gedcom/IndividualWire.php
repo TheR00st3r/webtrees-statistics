@@ -12,6 +12,7 @@ declare(strict_types=1);
 namespace MagicSunday\Webtrees\Statistic\Support\Gedcom;
 
 use Fisharebest\Webtrees\Individual;
+use MagicSunday\Webtrees\ModuleBase\Support\CalendarText;
 
 /**
  * Flattens a webtrees {@see Individual} to the JSON-encodable `{xref, label,
@@ -79,8 +80,8 @@ final readonly class IndividualWire
             'xref'  => $individual->xref(),
             'label' => RecordName::plain($individual->fullName()),
             'sex'   => self::visibleSex($individual),
-            'birth' => $individual->getBirthDate()->minimumDate()->format('%Y'),
-            'death' => $individual->getDeathDate()->minimumDate()->format('%Y'),
+            'birth' => CalendarText::format($individual->getBirthDate()->minimumDate(), '%Y'),
+            'death' => CalendarText::format($individual->getDeathDate()->minimumDate(), '%Y'),
             'url'   => $individual->url(),
         ];
     }

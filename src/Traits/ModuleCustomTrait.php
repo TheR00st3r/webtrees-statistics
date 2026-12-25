@@ -11,8 +11,8 @@ declare(strict_types=1);
 
 namespace MagicSunday\Webtrees\Statistic\Traits;
 
-use Fig\Http\Message\StatusCodeInterface;
-use Fisharebest\Webtrees\Http\Exceptions\HttpAccessDeniedException;
+use Fisharebest\Webtrees\Enums\HttpStatusCode;
+use Fisharebest\Webtrees\Http\Exceptions\HttpForbiddenException;
 use Fisharebest\Webtrees\Http\Exceptions\HttpNotFoundException;
 use Fisharebest\Webtrees\Mime;
 use Fisharebest\Webtrees\Validator;
@@ -53,7 +53,7 @@ trait ModuleCustomTrait
      * downloads served as `application/octet-stream` with
      * `NS_ERROR_CORRUPTED_CONTENT`.
      *
-     * @throws HttpAccessDeniedException When the requested path tries to escape the resources folder
+     * @throws HttpForbiddenException    When the requested path tries to escape the resources folder
      * @throws HttpNotFoundException     When the requested asset does not exist on disk
      */
     public function getAssetAction(ServerRequestInterface $request): ResponseInterface
@@ -62,7 +62,7 @@ trait ModuleCustomTrait
 
         // Reject parent-folder traversal attempts (`..`) before resolving the path.
         if (str_contains($asset, '..')) {
-            throw new HttpAccessDeniedException($asset);
+            throw new HttpForbiddenException($asset);
         }
 
         $file = $this->resourcesFolder() . $asset;
@@ -86,7 +86,7 @@ trait ModuleCustomTrait
         $extension = mb_strtoupper(pathinfo($asset, PATHINFO_EXTENSION), 'UTF-8');
         $mimeType  = self::ASSET_MIME_TYPES[$extension] ?? Mime::TYPES[$extension] ?? Mime::DEFAULT_TYPE;
 
-        return response($content, StatusCodeInterface::STATUS_OK, [
+        return response($content, HttpStatusCode::OK, [
             'cache-control' => 'public,max-age=31536000',
             'content-type'  => $mimeType,
         ]);

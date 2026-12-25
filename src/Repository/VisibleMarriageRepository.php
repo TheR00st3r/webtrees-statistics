@@ -11,15 +11,16 @@ declare(strict_types=1);
 
 namespace MagicSunday\Webtrees\Statistic\Repository;
 
+use Fisharebest\Collection\Collection;
 use Fisharebest\Webtrees\Date;
 use Fisharebest\Webtrees\Date\AbstractCalendarDate;
+use Fisharebest\Webtrees\Enums\DateType;
 use Fisharebest\Webtrees\Fact;
 use Fisharebest\Webtrees\Family;
 use Fisharebest\Webtrees\GedcomRecord;
 use Fisharebest\Webtrees\Individual;
 use Fisharebest\Webtrees\Tree;
 use Illuminate\Database\Query\JoinClause;
-use Illuminate\Support\Collection;
 use InvalidArgumentException;
 use MagicSunday\Webtrees\Statistic\Enum\MarriageEndReason;
 use MagicSunday\Webtrees\Statistic\Model\Family\VisibleChildren;
@@ -379,7 +380,7 @@ final class VisibleMarriageRepository
      * The earliest date of facts.
      *
      * @param GedcomRecord          $record The record that the date stands for
-     * @param Collection<int, Fact> $facts  The facts that the viewer may see
+     * @param Collection<Fact> $facts  The facts that the viewer may see
      *
      * @return EventDate|null The lower bound of the date
      */
@@ -390,7 +391,7 @@ final class VisibleMarriageRepository
         return $date instanceof AbstractCalendarDate
             ? new EventDate(
                 $record->xref(),
-                $date->format('%@'),
+                $date->calendarEscape()->value,
                 $date->year,
                 $date->month,
                 $date->day,
@@ -402,7 +403,7 @@ final class VisibleMarriageRepository
     /**
      * The last day that the dates of the facts name.
      *
-     * @param Collection<int, Fact> $facts The facts that the viewer may see
+     * @param Collection<Fact> $facts The facts that the viewer may see
      *
      * @return int|null The Julian day
      */
@@ -441,8 +442,8 @@ final class VisibleMarriageRepository
      * family that awaits deletion has no end.
      *
      * @param Family                $family           The family
-     * @param Collection<int, Fact> $weddings         The visible weddings
-     * @param Collection<int, Fact> $recordedDivorces The visible divorces
+     * @param Collection<Fact> $weddings         The visible weddings
+     * @param Collection<Fact> $recordedDivorces The visible divorces
      * @param list<Individual|null> $spouses          The visible spouses
      *
      * @return VisibleMarriage|null The marriage
@@ -493,10 +494,10 @@ final class VisibleMarriageRepository
      * earlier than all of them has a wrong date or belongs to a wedding the viewer
      * may not see, so it neither counts nor ends the marriage.
      *
-     * @param Collection<int, Fact> $weddings The visible weddings
-     * @param Collection<int, Fact> $divorces The visible divorces
+     * @param Collection<Fact> $weddings The visible weddings
+     * @param Collection<Fact> $divorces The visible divorces
      *
-     * @return Collection<int, Fact> The divorces that count
+     * @return Collection<Fact> The divorces that count
      */
     private function countingDivorces(Collection $weddings, Collection $divorces): Collection
     {
@@ -524,18 +525,18 @@ final class VisibleMarriageRepository
      */
     private function isCertainlyBefore(Date $first, Date $second): bool
     {
-        $endIsKnown   = ($first->qual2 !== '') || in_array($first->qual1, ['', 'BEF', 'TO'], true);
-        $startIsKnown = in_array($second->qual1, ['', 'AFT', 'BET', 'FROM'], true);
+        $endIsKnown   = in_array($first->type, [DateType::Exact, DateType::Before, DateType::To, DateType::Between, DateType::FromTo], true);
+        $startIsKnown = in_array($second->type, [DateType::Exact, DateType::After, DateType::Between, DateType::From, DateType::FromTo], true);
 
         if (!$first->isOK() || !$second->isOK() || !$endIsKnown || !$startIsKnown) {
             return false;
         }
 
-        $end = $first->qual1 === 'BEF'
+        $end = $first->type === DateType::Before
             ? $first->minimumJulianDay() - 1
             : $this->endOf($first);
 
-        $start = $second->qual1 === 'AFT'
+        $start = $second->type === DateType::After
             ? $second->maximumJulianDay() + 1
             : min(
                 $second->minimumDate()->minimumJulianDay(),

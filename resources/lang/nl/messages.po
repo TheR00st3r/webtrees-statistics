@@ -3498,3 +3498,11 @@ msgstr "“Jaar zonder zomer” (1816–1817)"
 #: resources/views/modules/statistics-chart/tabs/places.phtml:77
 msgid "≤ 10 km"
 msgstr ""
+
+msgid "years"
+msgstr "jaren"
+
+msgid "%s family"
+msgid_plural "%s families"
+msgstr[0] "%s gezin"
+msgstr[1] "%s gezinnen"

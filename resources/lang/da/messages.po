@@ -3283,3 +3283,11 @@ msgstr ""
 #: resources/views/modules/statistics-chart/tabs/places.phtml:77
 msgid "≤ 10 km"
 msgstr ""
+
+msgid "years"
+msgstr "år"
+
+msgid "%s family"
+msgid_plural "%s families"
+msgstr[0] "%s familie"
+msgstr[1] "%s familier"

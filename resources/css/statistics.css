@@ -52,7 +52,7 @@
     --chart-empty-fill: var(--border-soft);
     --ink:          #0d0d0d;
     --ink-2:        #5a5a5a;
-    --ink-3:        #909090;
+    --ink-3:        #6a6a6a;
 
     /* Accents (Modern color scheme) */
     --wine:         #d44a3a;
@@ -158,7 +158,7 @@
     --chart-empty-fill: var(--border-soft);
     --ink:          #fafafa;
     --ink-2:        #b8b8b8;
-    --ink-3:        #707070;
+    --ink-3:        #929292;
 
     /* Brightened accent colours so eyebrow labels and illustrations
        remain readable against the dark surfaces (matches the design2
@@ -598,7 +598,7 @@
     font-weight:    500;
     letter-spacing: 0.18em;
     text-transform: uppercase;
-    color:          var(--ochre);
+    color:          color-mix(in srgb, var(--ochre), var(--ink) 45%);
 }
 
 .wt-statistics-chart .wt-stat-section-title {
@@ -735,7 +735,7 @@
     font-weight:    500;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color:          var(--ochre);
+    color:          color-mix(in srgb, var(--ochre), var(--ink) 45%);
 }
 
 .wt-statistics-chart .wt-stat-card-title {

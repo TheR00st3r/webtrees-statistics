@@ -11,7 +11,6 @@ declare(strict_types=1);
 
 namespace MagicSunday\Webtrees\Statistic\Support\Database;
 
-use Fisharebest\Webtrees\DB;
 use MagicSunday\Webtrees\Statistic\Support\Gedcom\RowCast;
 
 use function array_reverse;
